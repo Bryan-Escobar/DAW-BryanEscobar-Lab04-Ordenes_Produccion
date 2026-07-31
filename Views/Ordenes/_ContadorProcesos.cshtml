@@ -1,0 +1,19 @@
+<script>
+    (function () {
+        const contador = document.getElementById('contadorProcesos');
+        if (!contador) {
+            return;
+        }
+
+        function actualizarContador() {
+            const total = document.querySelectorAll('.casilla-proceso:checked').length;
+            contador.textContent = total + ' seleccionado(s)';
+            contador.className = total > 0 ? 'badge text-bg-primary' : 'badge text-bg-secondary';
+        }
+
+        document.querySelectorAll('.casilla-proceso')
+            .forEach(casilla => casilla.addEventListener('change', actualizarContador));
+
+        actualizarContador();
+    })();
+</script>

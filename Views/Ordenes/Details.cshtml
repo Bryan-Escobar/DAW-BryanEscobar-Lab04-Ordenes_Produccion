@@ -1,0 +1,157 @@
+@model OrdenProduccion
+@{
+    ViewData["Title"] = $"Orden {Model.Codigo}";
+    var procesos = Model.OrdenesProcesos.OrderBy(op => op.Secuencia).ToList();
+    var diasParaEntrega = (Model.FechaEntregaEstimada.Date - DateTime.Today).Days;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Órdenes de producción</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Codigo</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">
+            @Model.Codigo
+            <partial name="_EstadoBadge" model="Model.Estado" />
+        </h1>
+        <p class="text-muted mb-0">@Model.Producto</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">
+            <i class="bi bi-pencil me-1"></i>Editar
+        </a>
+        <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">
+            <i class="bi bi-trash me-1"></i>Eliminar
+        </a>
+        <a class="btn btn-outline-secondary" asp-action="Index">Volver</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-4">
+        <div class="card mb-3">
+            <div class="card-header">Datos generales</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-6">@Html.DisplayNameFor(m => m.Cantidad)</dt>
+                    <dd class="col-6">@Model.Cantidad.ToString("N0") pares</dd>
+
+                    <dt class="col-6">@Html.DisplayNameFor(m => m.Responsable)</dt>
+                    <dd class="col-6">@Model.Responsable</dd>
+
+                    <dt class="col-6">@Html.DisplayNameFor(m => m.FechaEmision)</dt>
+                    <dd class="col-6">@Model.FechaEmision.ToString("dd/MM/yyyy")</dd>
+
+                    <dt class="col-6">@Html.DisplayNameFor(m => m.FechaEntregaEstimada)</dt>
+                    <dd class="col-6">@Model.FechaEntregaEstimada.ToString("dd/MM/yyyy")</dd>
+                </dl>
+
+                @if (Model.Estado != EstadoOrden.Completada && Model.Estado != EstadoOrden.Cancelada)
+                {
+                    if (diasParaEntrega < 0)
+                    {
+                        <div class="alert alert-danger mt-3 mb-0 py-2 small">
+                            La fecha de entrega se venció hace @Math.Abs(diasParaEntrega) día(s).
+                        </div>
+                    }
+                    else if (diasParaEntrega <= 7)
+                    {
+                        <div class="alert alert-warning mt-3 mb-0 py-2 small">
+                            Quedan @diasParaEntrega día(s) para la fecha de entrega.
+                        </div>
+                    }
+                }
+
+                @if (!string.IsNullOrWhiteSpace(Model.Observaciones))
+                {
+                    <hr />
+                    <h2 class="h6">@Html.DisplayNameFor(m => m.Observaciones)</h2>
+                    <p class="mb-0 text-muted small">@Model.Observaciones</p>
+                }
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Avance de la orden</div>
+            <div class="card-body">
+                <div class="display-6 text-center mb-2">@Model.PorcentajeAvance %</div>
+                <partial name="_BarraAvance" model="Model" />
+                <p class="text-muted small text-center mt-3 mb-0">
+                    @Model.ProcesosCompletados de @Model.TotalProcesos proceso(s) completado(s)
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Procesos de fabricación asociados</span>
+                <span class="badge text-bg-secondary">@procesos.Count proceso(s)</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-center" style="width: 4rem;">#</th>
+                            <th>Proceso</th>
+                            <th class="text-end d-none d-md-table-cell">Duración</th>
+                            <th class="text-center">Estado</th>
+                            <th class="text-center d-none d-md-table-cell">Completado el</th>
+                            <th class="text-end">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var relacion in procesos)
+                        {
+                            <tr class="@(relacion.Completado ? "table-success" : "")">
+                                <td class="text-center fw-semibold">@relacion.Secuencia</td>
+                                <td>
+                                    <a asp-controller="Procesos" asp-action="Details" asp-route-id="@relacion.ProcesoFabricacionId"
+                                       class="text-decoration-none fw-semibold">
+                                        @relacion.ProcesoFabricacion!.Nombre
+                                    </a>
+                                    <div class="text-muted small d-none d-lg-block">@relacion.ProcesoFabricacion!.Descripcion</div>
+                                </td>
+                                <td class="text-end d-none d-md-table-cell text-nowrap">
+                                    @relacion.ProcesoFabricacion!.DuracionEstimadaHoras.ToString("0.##") h
+                                </td>
+                                <td class="text-center">
+                                    @if (relacion.Completado)
+                                    {
+                                        <span class="badge text-bg-success"><i class="bi bi-check-lg me-1"></i>Completado</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge text-bg-warning"><i class="bi bi-hourglass-split me-1"></i>Pendiente</span>
+                                    }
+                                </td>
+                                <td class="text-center d-none d-md-table-cell text-nowrap">
+                                    @(relacion.FechaCompletado?.ToString("dd/MM/yyyy") ?? "-")
+                                </td>
+                                <td class="text-end">
+                                    <form asp-action="ToggleProceso" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="ordenId" value="@Model.Id" />
+                                        <input type="hidden" name="procesoId" value="@relacion.ProcesoFabricacionId" />
+                                        <button type="submit"
+                                                class="btn btn-sm @(relacion.Completado ? "btn-outline-secondary" : "btn-success")">
+                                            @(relacion.Completado ? "Reabrir" : "Marcar completado")
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer text-muted small">
+                Un proceso puede formar parte de varias órdenes, pero no puede repetirse dentro de esta orden.
+            </div>
+        </div>
+    </div>
+</div>

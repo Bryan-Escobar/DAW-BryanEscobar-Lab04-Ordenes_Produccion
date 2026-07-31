@@ -1,0 +1,36 @@
+@model OrdenFormViewModel
+@{
+    ViewData["Title"] = $"Editar {Model.Codigo}";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Órdenes de producción</a></li>
+        <li class="breadcrumb-item"><a asp-action="Details" asp-route-id="@Model.Id">@Model.Codigo</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Editar</li>
+    </ol>
+</nav>
+
+<h1 class="h3 mb-3">Editar orden @Model.Codigo</h1>
+
+<div class="alert alert-info">
+    <i class="bi bi-info-circle me-1"></i>
+    Si quita un proceso que ya estaba completado, se perderá el avance registrado para ese proceso.
+</div>
+
+<form asp-action="Edit" method="post">
+    @Html.AntiForgeryToken()
+    <partial name="_Formulario" model="Model" />
+
+    <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-save me-1"></i>Guardar cambios
+        </button>
+        <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">Cancelar</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <partial name="_ContadorProcesos" />
+}

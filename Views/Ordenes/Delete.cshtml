@@ -1,0 +1,74 @@
+@model OrdenProduccion
+@{
+    ViewData["Title"] = $"Eliminar {Model.Codigo}";
+    var procesos = Model.OrdenesProcesos.OrderBy(op => op.Secuencia).ToList();
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Órdenes de producción</a></li>
+        <li class="breadcrumb-item"><a asp-action="Details" asp-route-id="@Model.Id">@Model.Codigo</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Eliminar</li>
+    </ol>
+</nav>
+
+<h1 class="h3 mb-3">Eliminar orden de producción</h1>
+
+<div class="alert alert-danger">
+    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+    Esta acción eliminará la orden y sus @procesos.Count asociación(es) con procesos de fabricación.
+    Los procesos en sí no se eliminan. La operación no se puede deshacer.
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">@Model.Codigo</span>
+        <partial name="_EstadoBadge" model="Model.Estado" />
+    </div>
+    <div class="card-body">
+        <dl class="row mb-3">
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Producto)</dt>
+            <dd class="col-sm-8">@Model.Producto</dd>
+
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Cantidad)</dt>
+            <dd class="col-sm-8">@Model.Cantidad.ToString("N0") pares</dd>
+
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Responsable)</dt>
+            <dd class="col-sm-8">@Model.Responsable</dd>
+
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.FechaEntregaEstimada)</dt>
+            <dd class="col-sm-8">@Model.FechaEntregaEstimada.ToString("dd/MM/yyyy")</dd>
+
+            <dt class="col-sm-4">Avance</dt>
+            <dd class="col-sm-8"><partial name="_BarraAvance" model="Model" /></dd>
+        </dl>
+
+        <h2 class="h6">Procesos asociados</h2>
+        <ul class="list-group list-group-flush">
+            @foreach (var relacion in procesos)
+            {
+                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                    <span>@relacion.Secuencia. @relacion.ProcesoFabricacion!.Nombre</span>
+                    @if (relacion.Completado)
+                    {
+                        <span class="badge text-bg-success">Completado</span>
+                    }
+                    else
+                    {
+                        <span class="badge text-bg-warning">Pendiente</span>
+                    }
+                </li>
+            }
+        </ul>
+    </div>
+    <div class="card-footer d-flex gap-2">
+        <form asp-action="Delete" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash me-1"></i>Eliminar definitivamente
+            </button>
+        </form>
+        <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">Cancelar</a>
+    </div>
+</div>

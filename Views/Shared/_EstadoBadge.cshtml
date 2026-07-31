@@ -1,0 +1,12 @@
+@model EstadoOrden
+@{
+    var (clase, icono, texto) = Model switch
+    {
+        EstadoOrden.Pendiente => ("text-bg-secondary", "bi-hourglass", "Pendiente"),
+        EstadoOrden.EnProceso => ("text-bg-warning", "bi-gear-fill", "En proceso"),
+        EstadoOrden.Completada => ("text-bg-success", "bi-check-circle-fill", "Completada"),
+        EstadoOrden.Cancelada => ("text-bg-danger", "bi-x-circle-fill", "Cancelada"),
+        _ => ("text-bg-light", "bi-question-circle", Model.ToString())
+    };
+}
+<span class="badge @clase"><i class="bi @icono me-1"></i>@texto</span>

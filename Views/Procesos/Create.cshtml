@@ -1,0 +1,33 @@
+@model ProcesoFabricacion
+@{
+    ViewData["Title"] = "Nuevo proceso de fabricación";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Procesos de fabricación</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Nuevo proceso</li>
+    </ol>
+</nav>
+
+<h1 class="h3 mb-3">Nuevo proceso de fabricación</h1>
+
+<div class="card">
+    <div class="card-body">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <partial name="_Formulario" model="Model" />
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-1"></i>Guardar proceso
+                </button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

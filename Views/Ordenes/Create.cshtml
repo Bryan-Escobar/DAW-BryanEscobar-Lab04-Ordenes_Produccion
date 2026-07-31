@@ -1,0 +1,30 @@
+@model OrdenFormViewModel
+@{
+    ViewData["Title"] = "Nueva orden de producción";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Órdenes de producción</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Nueva orden</li>
+    </ol>
+</nav>
+
+<h1 class="h3 mb-3">Nueva orden de producción</h1>
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+    <partial name="_Formulario" model="Model" />
+
+    <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-save me-1"></i>Crear orden
+        </button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <partial name="_ContadorProcesos" />
+}
