@@ -1,31 +1,155 @@
+:root {
+    --marca-azul: #1b4571;
+    --marca-azul-oscuro: #143355;
+    --marca-fondo: #f7f8fa;
+    --marca-borde: #dde2e8;
+}
+
 html {
-  font-size: 14px;
+    font-size: 14px;
+    position: relative;
+    min-height: 100%;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+    html {
+        font-size: 16px;
+    }
 }
 
 body {
-  margin-bottom: 60px;
+    background-color: var(--marca-fondo);
+    color: #212529;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus,
+.form-select:focus {
+    box-shadow: 0 0 0 0.2rem rgba(27, 69, 113, 0.2);
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--marca-azul);
+}
+
+.form-check-input:checked {
+    background-color: var(--marca-azul);
+    border-color: var(--marca-azul);
+}
+
+/* Barra de navegación */
+
+.barra-navegacion {
+    background-color: var(--marca-azul-oscuro);
+}
+
+.barra-navegacion .navbar-brand {
+    font-weight: 600;
+}
+
+.barra-navegacion .nav-link {
+    border-radius: 0.25rem;
+    padding-inline: 0.75rem;
+}
+
+.barra-navegacion .nav-link.active {
+    background-color: rgba(255, 255, 255, 0.15);
+    font-weight: 600;
+}
+
+.barra-navegacion .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Botones y enlaces con el color de la marca */
+
+.btn-primary {
+    --bs-btn-bg: var(--marca-azul);
+    --bs-btn-border-color: var(--marca-azul);
+    --bs-btn-hover-bg: var(--marca-azul-oscuro);
+    --bs-btn-hover-border-color: var(--marca-azul-oscuro);
+    --bs-btn-active-bg: var(--marca-azul-oscuro);
+    --bs-btn-active-border-color: var(--marca-azul-oscuro);
+    --bs-btn-disabled-bg: var(--marca-azul);
+    --bs-btn-disabled-border-color: var(--marca-azul);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--marca-azul);
+    --bs-btn-border-color: var(--marca-azul);
+    --bs-btn-hover-bg: var(--marca-azul);
+    --bs-btn-hover-border-color: var(--marca-azul);
+    --bs-btn-active-bg: var(--marca-azul-oscuro);
+    --bs-btn-active-border-color: var(--marca-azul-oscuro);
+    --bs-btn-disabled-color: var(--marca-azul);
+    --bs-btn-disabled-border-color: var(--marca-azul);
+}
+
+main a:not(.btn):not(.nav-link) {
+    color: var(--marca-azul);
+}
+
+/* Tarjetas y tablas */
+
+.card {
+    border: 1px solid var(--marca-borde);
+    border-radius: 0.375rem;
+    box-shadow: none;
+}
+
+.card-header {
+    background-color: #fff;
+    border-bottom: 1px solid var(--marca-borde);
+    font-weight: 600;
+}
+
+.table > :not(caption) > * > * {
+    padding-block: 0.65rem;
+}
+
+/* Encabezado de cada página */
+
+.encabezado-pagina {
+    border-bottom: 2px solid var(--marca-azul);
+    padding-bottom: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Pie de página */
+
+.footer {
+    background-color: #fff;
+}
+
+/* Formularios */
+
+.form-label {
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+}
+
+.breadcrumb {
+    --bs-breadcrumb-divider: "›";
+    font-size: 0.9rem;
+}
+
+.form-floating > .form-control-plaintext::placeholder,
+.form-floating > .form-control::placeholder {
+    color: var(--bs-secondary-color);
+    text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder,
+.form-floating > .form-control:focus::placeholder {
+    text-align: start;
+}
+
+/* La validación del lado del cliente marca en rojo los campos con error */
+
+.input-validation-error {
+    border-color: var(--bs-danger);
 }

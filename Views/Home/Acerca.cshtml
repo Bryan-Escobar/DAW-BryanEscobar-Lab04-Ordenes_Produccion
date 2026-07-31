@@ -1,0 +1,91 @@
+@{
+    ViewData["Title"] = "Acerca del sistema";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Inicio</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Acerca del sistema</li>
+    </ol>
+</nav>
+
+<h1 class="h3 mb-3">Acerca del sistema</h1>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-7">
+        <div class="card mb-3">
+            <div class="card-header">Diseño de la solución</div>
+            <div class="card-body">
+                <p>
+                    La aplicación sustituye el control manual de la producción de Calzado Innovador S.A.
+                    por un sistema web que centraliza dos entidades principales: las órdenes de producción
+                    y los procesos de fabricación.
+                </p>
+                <p class="mb-0">
+                    Está construida con ASP.NET Core MVC y Entity Framework Core siguiendo el enfoque
+                    Code First: el esquema de la base de datos SQLite se genera a partir de las clases del
+                    modelo mediante migraciones, y las validaciones se declaran con Data Annotations
+                    sobre esas mismas clases.
+                </p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Relación entre orden y proceso</div>
+            <div class="card-body">
+                <p>
+                    Una orden debe pasar por varios procesos y un mismo proceso puede formar parte de
+                    varias órdenes, de modo que la relación es de muchos a muchos. Se implementó con una
+                    entidad intermedia explícita, <code>OrdenProceso</code>, en lugar de dejar que Entity
+                    Framework genere una tabla oculta.
+                </p>
+                <p>
+                    El motivo es que la relación necesita datos propios: el orden en que se ejecuta cada
+                    proceso dentro de la orden, si ya se completó y en qué fecha. Esa información es la que
+                    permite calcular el porcentaje de avance de cada orden.
+                </p>
+                <p class="mb-0">
+                    La clave primaria de esa tabla es compuesta y está formada por las dos claves foráneas,
+                    lo que impide a nivel de base de datos que un mismo proceso se repita dentro de la
+                    misma orden.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <div class="card mb-3">
+            <div class="card-header">Reglas de negocio implementadas</div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item">Una orden no se puede guardar sin al menos un proceso asociado.</li>
+                <li class="list-group-item">Un proceso no puede repetirse dentro de la misma orden.</li>
+                <li class="list-group-item">No se admiten dos procesos con el mismo nombre, ni cambiando mayúsculas.</li>
+                <li class="list-group-item">La cantidad a producir debe ser mayor que cero.</li>
+                <li class="list-group-item">La fecha de entrega no puede ser anterior a la de emisión.</li>
+                <li class="list-group-item">Un proceso asociado a órdenes no se puede eliminar, solo desactivar.</li>
+                <li class="list-group-item">El estado de la orden se deduce de los procesos completados.</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Tecnologías utilizadas</div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Framework</span><span class="text-muted">ASP.NET Core MVC (.NET 10)</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Acceso a datos</span><span class="text-muted">Entity Framework Core 10</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Base de datos</span><span class="text-muted">SQLite (Code First)</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Interfaz</span><span class="text-muted">Bootstrap 5 y Bootstrap Icons</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Validación</span><span class="text-muted">Data Annotations e IValidatableObject</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>

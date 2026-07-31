@@ -1,49 +1,69 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@{
+    var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Activo(string nombre) => string.Equals(controlador, nombre, StringComparison.OrdinalIgnoreCase) ? "active" : string.Empty;
+}
+<!DOCTYPE html>
+<html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Laboratorio_Ordenes_Produccion_Procesos</title>
+    <title>@ViewData["Title"] - Calzado Innovador S.A.</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Laboratorio_Ordenes_Produccion_Procesos.styles.css" asp-append-version="true" />
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100">
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Laboratorio_Ordenes_Produccion_Procesos</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+        <nav class="navbar navbar-expand-md navbar-dark barra-navegacion">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-boxes fs-4"></i>
+                    <span>
+                        Calzado Innovador
+                        <small class="d-block lh-1 opacity-75" style="font-size: 0.7rem;">Gestión de producción</small>
+                    </span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+                        aria-controls="menuPrincipal" aria-expanded="false" aria-label="Mostrar u ocultar el menú">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="collapse navbar-collapse" id="menuPrincipal">
+                    <ul class="navbar-nav ms-auto mb-2 mb-md-0">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link @Activo("Home")" asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-speedometer2 me-1"></i>Inicio
+                            </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                            <a class="nav-link @Activo("Ordenes")" asp-controller="Ordenes" asp-action="Index">
+                                <i class="bi bi-clipboard-check me-1"></i>Órdenes de producción
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @Activo("Procesos")" asp-controller="Procesos" asp-action="Index">
+                                <i class="bi bi-diagram-3 me-1"></i>Procesos de fabricación
+                            </a>
                         </li>
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            <partial name="_Alertas" />
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Laboratorio_Ordenes_Produccion_Procesos - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <main role="main" class="container flex-grow-1 py-4">
+        <partial name="_Alertas" />
+        @RenderBody()
+    </main>
+
+    <footer class="footer mt-auto py-3 border-top">
+        <div class="container d-flex flex-wrap justify-content-between gap-2 text-muted small">
+            <span>&copy; @DateTime.Now.Year Calzado Innovador S.A. — Laboratorio integrador de ASP.NET Core MVC</span>
+            <a asp-controller="Home" asp-action="Acerca" class="text-decoration-none">Acerca del sistema</a>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

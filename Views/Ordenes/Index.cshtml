@@ -62,7 +62,7 @@ else
                     <tr>
                         <th>Código</th>
                         <th>Producto</th>
-                        <th class="text-end">Cantidad</th>
+                        <th class="text-end d-none d-sm-table-cell">Cantidad</th>
                         <th class="d-none d-lg-table-cell">Responsable</th>
                         <th class="d-none d-md-table-cell">Entrega</th>
                         <th style="min-width: 11rem;">Avance</th>
@@ -78,7 +78,7 @@ else
                                 <a asp-action="Details" asp-route-id="@orden.Id" class="text-decoration-none">@orden.Codigo</a>
                             </td>
                             <td>@orden.Producto</td>
-                            <td class="text-end">@orden.Cantidad.ToString("N0")</td>
+                            <td class="text-end d-none d-sm-table-cell">@orden.Cantidad.ToString("N0")</td>
                             <td class="d-none d-lg-table-cell">@orden.Responsable</td>
                             <td class="d-none d-md-table-cell text-nowrap">@orden.FechaEntregaEstimada.ToString("dd/MM/yyyy")</td>
                             <td><partial name="_BarraAvance" model="orden" /></td>

@@ -1,8 +1,203 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model DashboardViewModel
+@{
+    ViewData["Title"] = "Panel de control";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="encabezado-pagina d-flex flex-wrap justify-content-between align-items-end gap-2">
+    <div>
+        <h1 class="h3 mb-1">Panel de control</h1>
+        <p class="text-muted mb-0">
+            Resumen de las órdenes de producción y de los procesos de fabricación.
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-primary" asp-controller="Ordenes" asp-action="Create">
+            <i class="bi bi-plus-lg me-1"></i>Nueva orden
+        </a>
+        <a class="btn btn-outline-primary" asp-controller="Procesos" asp-action="Create">
+            <i class="bi bi-gear me-1"></i>Nuevo proceso
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card h-100 tarjeta-indicador">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted small mb-1">Órdenes registradas</p>
+                        <p class="h2 mb-0">@Model.TotalOrdenes</p>
+                    </div>
+                    <i class="bi bi-clipboard-data fs-3 text-secondary"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card h-100 tarjeta-indicador">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted small mb-1">En proceso</p>
+                        <p class="h2 mb-0">@Model.OrdenesEnProceso</p>
+                    </div>
+                    <i class="bi bi-gear-fill fs-3 text-warning"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card h-100 tarjeta-indicador">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted small mb-1">Completadas</p>
+                        <p class="h2 mb-0">@Model.OrdenesCompletadas</p>
+                    </div>
+                    <i class="bi bi-check-circle-fill fs-3 text-success"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card h-100 tarjeta-indicador">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted small mb-1">Pares en producción</p>
+                        <p class="h2 mb-0">@Model.ParesEnProduccion.ToString("N0")</p>
+                    </div>
+                    <i class="bi bi-box-seam fs-3 text-secondary"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-xl-4">
+        <div class="card h-100">
+            <div class="card-header">Distribución por estado</div>
+            <div class="card-body">
+                @{
+                    var estados = new (EstadoOrden Estado, int Cantidad, string Color)[]
+                    {
+                        (EstadoOrden.Pendiente, Model.OrdenesPendientes, "bg-secondary"),
+                        (EstadoOrden.EnProceso, Model.OrdenesEnProceso, "bg-warning"),
+                        (EstadoOrden.Completada, Model.OrdenesCompletadas, "bg-success"),
+                        (EstadoOrden.Cancelada, Model.OrdenesCanceladas, "bg-danger")
+                    };
+                }
+
+                @foreach (var fila in estados)
+                {
+                    var porcentaje = Model.TotalOrdenes == 0 ? 0 : (int)Math.Round(fila.Cantidad * 100d / Model.TotalOrdenes);
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <partial name="_EstadoBadge" model="fila.Estado" />
+                            <span class="small text-muted">@fila.Cantidad orden(es)</span>
+                        </div>
+                        <div class="progress" style="height: 0.5rem;" role="progressbar"
+                             aria-valuenow="@porcentaje" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar @fila.Color" style="width: @porcentaje%"></div>
+                        </div>
+                    </div>
+                }
+
+                <hr />
+
+                <dl class="row small mb-0">
+                    <dt class="col-8">Avance promedio de las órdenes</dt>
+                    <dd class="col-4 text-end fw-semibold">@Model.AvancePromedio %</dd>
+
+                    <dt class="col-8">Procesos de fabricación activos</dt>
+                    <dd class="col-4 text-end fw-semibold">@Model.ProcesosActivos de @Model.TotalProcesos</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-8">
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Próximas entregas</span>
+                <a class="small text-decoration-none" asp-controller="Ordenes" asp-action="Index">Ver todas</a>
+            </div>
+            @if (Model.ProximasAVencer.Count == 0)
+            {
+                <div class="card-body text-muted">No hay órdenes activas pendientes de entrega.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Código</th>
+                                <th>Producto</th>
+                                <th class="text-nowrap">Entrega</th>
+                                <th style="min-width: 10rem;">Avance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var orden in Model.ProximasAVencer)
+                            {
+                                var dias = (orden.FechaEntregaEstimada.Date - DateTime.Today).Days;
+                                <tr>
+                                    <td>
+                                        <a asp-controller="Ordenes" asp-action="Details" asp-route-id="@orden.Id"
+                                           class="text-decoration-none fw-semibold">@orden.Codigo</a>
+                                    </td>
+                                    <td>@orden.Producto</td>
+                                    <td class="text-nowrap">
+                                        @orden.FechaEntregaEstimada.ToString("dd/MM/yyyy")
+                                        @if (dias < 0)
+                                        {
+                                            <span class="badge text-bg-danger ms-1">Vencida</span>
+                                        }
+                                        else if (dias <= 7)
+                                        {
+                                            <span class="badge text-bg-warning ms-1">@dias día(s)</span>
+                                        }
+                                    </td>
+                                    <td><partial name="_BarraAvance" model="orden" /></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        <div class="card">
+            <div class="card-header">Últimas órdenes registradas</div>
+            @if (Model.UltimasOrdenes.Count == 0)
+            {
+                <div class="card-body text-center py-4">
+                    <p class="text-muted mb-3">Todavía no hay órdenes de producción registradas.</p>
+                    <a class="btn btn-primary" asp-controller="Ordenes" asp-action="Create">Crear la primera orden</a>
+                </div>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var orden in Model.UltimasOrdenes)
+                    {
+                        <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div>
+                                <a asp-controller="Ordenes" asp-action="Details" asp-route-id="@orden.Id"
+                                   class="text-decoration-none fw-semibold">@orden.Codigo</a>
+                                <span class="text-muted">— @orden.Producto</span>
+                                <div class="small text-muted">
+                                    @orden.Cantidad.ToString("N0") pares · @orden.Responsable
+                                </div>
+                            </div>
+                            <partial name="_EstadoBadge" model="orden.Estado" />
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
 </div>
